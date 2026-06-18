@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🌸 Cupid's Roulette - สุ่มคำถามเดตสุดคิวท์ 🌸</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-pink: #ff7597;
+            --secondary-peach: #ffb3a7;
+            --bg-gradient: linear-gradient(135deg, #ffdee9 0%, #b5fffc 100%);
+            --text-color: #4a3b32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Mitr', 'Itim', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* ลบกรอบสีฟ้าเวลาลากนิ้วกดบน iOS */
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* เว้นระยะปลอดภัย (Safe Area) สำหรับ iPhone 17 (Dynamic Island และแถบ Home ด้านล่าง) */
+            padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)) 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px); /* รองรับ Safari บน iOS */
+            border-radius: 24px;
+            padding: 24px;
+            width: 100%;
+            /* ขนาดพอดีมือถือ และไม่กว้างเกินไปเมื่อเปิดใน iPad */
+            max-width: 480px; 
+            box-shadow: 0 10px 30px rgba(255, 117, 151, 0.15);
+            text-align: center;
+            border: 3px solid #ffffff;
+            transition: max-width 0.3s ease;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary-pink);
+            margin-bottom: 6px;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            color: #7d6b60;
+            padding: 0 10px;
+        }
+
+        /* เมนูหมวดหมู่ปรับเป็นแบบเลื่อนสไลด์ด้านข้าง (Horizontal Scroll) ในมือถือ */
+        /* เพื่อลดการกินพื้นที่แนวตั้งบนหน้าจอ iPhone ทำให้อ่านคำถามง่ายขึ้น */
+        .category-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            scrollbar-width: none; /* ซ่อน scrollbar สำหรับ Firefox */
+            -webkit-overflow-scrolling: touch; /* เลื่อนสไลด์ลื่นๆ บน iOS */
+        }
+
+        .category-container::-webkit-scrollbar {
+            display: none; /* ซ่อน scrollbar สำหรับ Safari/Chrome */
+        }
+
+        .category-btn {
+            background: #ffffff;
+            border: 2px solid var(--secondary-peach);
+            padding: 10px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            white-space: nowrap; /* ไม่ให้ข้อความตัดบรรทัด */
+            transition: all 0.2s ease;
+            color: var(--text-color);
+            flex-shrink: 0;
+        }
+
+        .category-btn.active {
+            background: var(--primary-pink);
+            color: white;
+            border-color: var(--primary-pink);
+            box-shadow: 0 4px 8px rgba(255, 117, 151, 0.25);
+        }
+
+        /* การ์ดคำถามแบบ Responsive */
+        .question-card {
+            background: white;
+            min-height: 220px; /* เพิ่มพื้นที่ความสูงให้พอดีกับคำถามยาวๆ */
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 24px;
+            box-shadow: inset 0 0 15px rgba(255, 179, 167, 0.05);
+            border: 2px dashed var(--secondary-peach);
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            background: var(--secondary-peach);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            font-weight: 400;
+            word-break: break-word;
+        }
+
+        .bounce-animation {
+            animation: bounce 0.4s ease;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(0.96); opacity: 0.6; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ปุ่มสุ่มขนาดใหญ่เต็มเนื้อที่ กดง่าย */
+        .roll-btn {
+            background: linear-gradient(45deg, var(--primary-pink), #ff9473);
+            color: white;
+            border: none;
+            padding: 16px 0;
+            font-size: 1.25rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(255, 117, 151, 0.35);
+            transition: all 0.2s ease;
+            width: 100%; /* เต็มความกว้างของการ์ด */
+            font-weight: 500;
+        }
+
+        /* ปรับดีไซน์เพิ่มเติมสำหรับหน้าจอขนาดใหญ่อย่าง iPad */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 550px; /* ขยายขนาดกล่องให้สมส่วนบน iPad */
+                padding: 35px;
+            }
+            h1 { font-size: 2.2rem; }
+            p.subtitle { font-size: 1rem; margin-bottom: 25px; }
+            .question-text { font-size: 1.3rem; }
+            
+            /* บน iPad มีพื้นที่เยอะ เปลี่ยนจากสไลด์ข้างเป็นจัดเรียงสวยๆ */
+            .category-container {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                overflow-x: visible;
+            }
+            .category-btn {
+                white-space: normal;
+                border-radius: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💕 Cupid's Roulette</h1>
+    <p class="subtitle">ผลัดกันกดสุ่มคำถาม เพื่อให้เราสปาร์กกันมากขึ้นนะ</p>
+    
+    <div class="category-container">
+        <button class="category-btn active" onclick="selectCategory(0)">🎲 ทุกหมวดหมู่</button>
+        <button class="category-btn" onclick="selectCategory(1)">🌱 Playful</button>
+        <button class="category-btn" onclick="selectCategory(2)">🔥 Cheeky</button>
+        <button class="category-btn" onclick="selectCategory(3)">❤️ Getting Real</button>
+        <button class="category-btn" onclick="selectCategory(4)">✨ A Little Sexy</button>
+    </div>
+
+    <div class="question-card" id="card">
+        <div class="question-number" id="qNumber">หมวดไหนก็ได้ • ข้อที่ ?</div>
+        <div class="question-text" id="qText">กดปุ่มสีชมพูด้านล่างเพื่อเริ่มสุ่มคำถามได้เลย! 👇</div>
+    </div>
+
+    <button class="roll-btn" onclick="randomQuestion()">สุ่มคำถามเลย! ✨</button>
+</div>
+
+<script>
+    // [ข้อมูลชุดคำถามคงเดิมตามที่ระบุไว้ก่อนหน้าเพื่อความกระชับของโค้ด]
+    const questions = {
+        1: [
+            "อะไรคือ \"Green Flag\" (ข้อดี/สัญญาณที่ดี) ที่ใหญ่ที่สุดในตัวคุณ ที่ไม่ค่อยมีใครสังเกตเห็น?",
+            "มีเรื่องอะไรเกี่ยวกับตัวคุณที่แฟนเก่าทุกคนจะพูดเป็นเสียงเดียวกัน?",
+            "สารภาพมาซะดีๆ... ก่อนจะมาเจอฉัน คุณตื่นเต้นขนาดไหน?",
+            "เสน่ห์ที่ไม่ใช่รูปร่างหน้าตา (เช่น นิสัย ทัศนคติ) ที่ดึงดูดใจที่สุดของผู้ชายในมุมมองของคุณคืออะไร?",
+            "อะไรคือสิ่งที่คุณรู้สึก \"Ick\" (หยึย/รับไม่ได้แบบไม่มีเหตุผล) ที่สุด?",
+            "ถ้าเราสองคนเจอกันในหนัง ฉากแรกของเราควรจะเป็นที่ไหนดี?",
+            "เรื่องอะไรที่คุณจริงจังกับการแข่งขันมากจนรู้สึกเขินๆ ถ้ามีคนรู้ (เช่น เล่นเกมกระดาน, แข่งกิน)?",
+            "คุณเป็นคนประเภทที่ \"ทักก่อน\" หรือยอม \"นอนตรอมใจอยู่เงียบๆ\" มากกว่ากัน?",
+            "มีเรื่องอะไรในตัวคุณที่พอคนอื่นรู้แล้วมักจะเซอร์ไพรส์หรือคาดไม่ถึงบ้างไหม?",
+            "ความคิดเห็นเรื่องไหนของคุณที่คิดว่า \"สวนกระแสสังคม\" (Controversial) ที่สุด?",
+            "ความประทับใจแรก (First Impression) ที่คุณมีต่อฉันคืออะไร? ห้ามโกหกนะ!",
+            "ถ้าต้องเลือกเพลงหนึ่งเพลงมาเป็นธีมประจำตัวของเราสองคน คุณจะเลือกเพลงอะไร?",
+            "อะไรคือวิธี \"จีบ\" ที่คุณคิดว่าได้ผลกับคุณมากที่สุด?",
+            "ถ้าเราต้องไปติดเกาะร้างด้วยกันสองคน คุณคิดว่าใครจะเป็นคนหาอาหาร และใครจะเป็นคนสร้างที่อยู่อาศัย?",
+            "คำชมแบบไหนที่ฟังทีไรแล้วทำให้คุณเขินจนทำตัวไม่ถูกทุกที?",
+            "อะไรคือสิ่งที่คนส่วนใหญ่มักจะเข้าใจผิดเกี่ยวกับตัวคุณตั้งแต่แรกเห็น?",
+            "ถ้าคืนนี้เรามีโอกาสไปเดตกันแบบหลุดโลก (เช่น ไปดูคอนเสิร์ตต่างประเทศหรือนั่งเฮลิคอปเตอร์) คุณอยากไปทำอะไร?",
+            "แผนการออกเดตในฝันของคุณที่เรียบง่ายที่สุด แต่โรแมนติกที่สุดคือแบบไหน?",
+            "ทักษะหรือความสามารถพิเศษอะไรที่คุณแอบซ่อนไว้ และอยากโชว์ให้ฉันดูเป็นคนแรก?",
+            "ถ้าฉันท้าคุณแข่งอะไรสักอย่างตอนนี้ คุณคิดว่าคุณจะชนะฉันในเรื่องไหน?"
+        ],
+        2: [
+            "ถ้าคุณอยากให้ฉันสนใจแบบด่วนจี๋ คุณจะใช้วิธีไหนสะกิดฉัน?",
+            "ความคิดชั่ววูบที่ \"ซน\" หรือ \"หลุดโลก\" ที่สุดที่เคยแวบเข้ามาในหัวคุณช่วงนี้คืออะไร?",
+            "คุณเคย \"โกหกสีขาว\" (White lie) เพื่อเอาตัวรอดจากการไปเดตไหม? โกหกว่าอะไร?",
+            "อะไรคือสิ่งที่คุณคิดว่าตัวเองเซ็กซี่ที่สุดเวลาทำ โดยที่คนอื่นอาจจะไม่เข้าใจ?",
+            "คุณเป็นพวกชอบให้คนอื่น \"ตามจีบ\" หรือชอบเป็นฝ่าย \"ออกล่า\" เองมากกว่ากัน?",
+            "มีความลับอะไรเล็กๆ น้อยๆ ที่คุณมักจะไม่บอกใครในเดตแรก แต่ยอมบอกฉันได้ไหม?",
+            "ถ้าเราสองคนถูกขังอยู่ในห้องด้วยกันสองต่อสอง 24 ชั่วโมง สิ่งแรกที่คุณอยากชวนทำคืออะไร?",
+            "กฎเหล็กในการเดตของคุณข้อไหนที่พร้อมจะยอม \"แหกกฎ\" ให้ฉันเป็นกรณีพิเศษ?",
+            "อวัยวะส่วนไหนในร่างกายของคุณที่เวลาใครมองหรือชมแล้วจะทำให้คุณใจสั่นที่สุด?",
+            "ถ้าตอนนี้ฉันขโมยหอมแก้มคุณทีนึง คุณจะโกรธ หรือจะแกล้งทำเป็นโกรธเฉยๆ?",
+            "เรื่องวุ่นวายหรือเดือดร้อนที่สุดที่คุณเคยเจอ เพียงเพราะคุณไปชอบใครสักคนคืออะไร?",
+            "คุณเคยแอบชอบใครสักคนที่คุณ \"ไม่ควรชอบเด็ดขาด\" ไหม?",
+            "อะไรคือสิ่งที่คนอื่นมักจะทึกทักหรือคิดไปเองเกี่ยวกับตัวคุณ ซึ่งมันผิดโดยสิ้นเชิง?",
+            "ถ้าฉันไปถามเพื่อนสนิทของคุณเรื่องชีวิตการเดต/ความรักของคุณ คิดว่าพวกเขาจะตอบว่ายังไง?",
+            "ปกติแล้วใครเป็นฝ่ายตกหลุมรักก่อน—คุณ หรืออีกฝ่าย?",
+            "คุณเคยแกล้งทำเป็นไม่ชอบใครสักคน ทั้งที่จริงๆ แล้วชอบเขามากๆ ไหม?",
+            "สไตล์การจีบหรือโปรยเสน่ห์ของคุณเป็นแบบไหน?",
+            "อะไรคือการกระทำที่ \"ใจกล้า/รุกแรง\" ที่สุดที่คุณเคยทำเพื่อจีบใครสักคน?",
+            "คุณเคยไปเดตที่แย่สุดๆ (Terrible date) ไหม? แล้วตอนนั้นมันเกิดอะไรขึ้น?",
+            "มุกจีบสาว/หนุ่ม (Pickup line) ที่เนียนและลื่นไหลที่สุด ที่เคยใช้ได้ผลกับคุณคือมุกไหน?"
+        ],
+        3: [
+            "การเป็นคนรักที่ดีในมุมมองของคุณ ต้องมีคุณสมบัติอะไรที่สำคัญที่สุด?",
+            "อะไรคือเรื่องที่คุณยอมปรับตัวให้ได้ในความสัมพันธ์ และเรื่องไหนที่เป็นจุดที่คุณจะไม่ยอมถอยเด็ดขาด (Dealbreaker)?",
+            "เวลาที่คุณรู้สึกเหนื่อยหรือดิ่งมากๆ คุณชอบให้คนรักเข้ามาปลอบใจแบบไหน หรือชอบอยู่เงียบๆ คนเดียวมากกว่า?",
+            "ความทรงจำในวัยเด็กเรื่องไหนที่ส่งผลต่อวิธีคิดหรือการใช้ชีวิตของคุณในตอนนี้มากที่สุด?",
+            "คุณนิยามคำว่า \"ความสุขที่แท้จริง\" ในชีวิตตอนนี้ไว้ว่าอย่างไร?",
+            "ถ้าคุณสามารถย้อนเวลากลับไปบอกอะไรตัวเองในอดีตได้เรื่องหนึ่ง คุณอยากกลับไปบอกอะไร?",
+            "อะไรคือภาษากายหรือการกระทำเล็กๆ น้อยๆ ที่ทำให้คุณรู้ว่าอีกฝ่ายใส่ใจคุณจริงๆ?",
+            "คุณคิดว่าอะไรคือสิ่งที่ท้าทายที่สุดในการรักษาความสัมพันธ์ให้ยาวนานในยุคปัจจุบัน?",
+            "มีเป้าหมายใหญ่ๆ อะไรในชีวิตที่คุณอยากทำให้สำเร็จภายใน 3-5 ปีข้างหน้าบ้างไหม?",
+            "ในความสัมพันธ์ครั้งใหม่นี้ มีสิ่งไหนที่คุณตั้งใจว่าจะทำให้ดีกว่าความสัมพันธ์ครั้งที่ผ่านๆ มา?",
+            "อะไรที่ทำให้คุณรู้สึก \"ปลอดภัย\" เวลาที่อยู่กับใครสักคน?",
+            "ช่วงเวลาไหนที่คุณรู้สึกว่าตัวเอง \"ได้รับความรัก\" มากที่สุด?",
+            "มีเรื่องอะไรในใจที่คุณกำลังเยียวยาหรือรักษาความรู้สึกตัวเองอยู่ไหม?",
+            "คนแบบไหนที่สามารถดึงตัวตนในเวอร์ชันที่ดีที่สุด (Best version) ของคุณออกมาได้?",
+            "ความกลัวที่ยิ่งใหญ่ที่สุดของคุณในเรื่องความสัมพันธ์คืออะไร?",
+            "มีเรื่องอะไรเกี่ยวกับตัวคุณที่คุณอยากให้คนอื่นเข้าใจมันได้เร็วกว่านี้ไหม?",
+            "อะไรคือสาเหตุที่ทำให้ความสัมพันธ์ครั้งล่าสุดของคุณต้องจบลง?",
+            "บทเรียนหนึ่งข้อที่ความรักได้เคยสอนคุณคืออะไร?",
+            "อะไรคือสิ่งที่คุณรู้สึกภาคภูมิใจที่สุดในชีวิต?",
+            "แอบหวังหรือตั้งตารออะไรเงียบๆ อยู่ในใจสำหรับปีนี้บ้าง?"
+        ],
+        4: [
+            "มีสิ่งไหนที่คุณรู้สึกว่ามันมีเสน่ห์ดึงดูดใจมากๆ แต่คนส่วนใหญ่มักจะมองข้ามไปไหม?",
+            "\"ภาษารัก\" (Love Language) แบบไหนที่สามารถละลายใจคุณได้แบบราบคาบ?",
+            "คุณเป็นคนประเภท \"คลั่งรักจนแทบไม่ยอมปล่อยมือ\" (can't keep my hands off you) หรือประเภท \"ค่อยเป็นค่อยไป ค่อยๆ บ่มความรู้สึกให้ตื่นเต้น\" (slow burn and anticipation)?",
+            "อะไรคือสิ่งที่ไม่ใช่รูปร่างหน้าตาภายนอก แต่เป็นตัวเปิดสวิตช์ความรู้สึก (Turn-on) ที่ยิ่งใหญ่ที่สุดของคุณ?",
+            "คำชมที่เซ็กซี่ที่สุดที่คุณเคยได้รับในชีวิตคือคำชมแบบไหน?",
+            "ปกติแล้วคุณมักจะเป็นฝ่าย \"เริ่มรุก\" (making the first move) ก่อนหรือเปล่า?",
+            "ระหว่าง \"นอนกอดกันกลมในตอนเช้า\" (Morning cuddles) กับ \"นอนหนุนหมอนคุยกันกะหนิกกะหนี้ตอนดึก\" (Late-night pillow talk) คุณชอบแบบไหนมากกว่ากัน?",
+            "คุณชอบแสดงความรักในที่สาธารณะ (Public affection) หรือชอบเก็บไว้เป็นเรื่องส่วนตัวรู้กันแค่สองคน (Keep it private)?",
+            "มีสิ่งไหนที่พอเกิดขึ้นปุ๊บ แล้วมันสร้าง \"เคมีที่เข้ากัน\" (Chemistry) ระหว่างคุณกับอีกฝ่ายได้ในทันทีบ้างไหม?",
+            "อะไรคือองค์ประกอบที่ทำให้จูบๆ หนึ่ง กลายเป็นจูบที่น่าจดจำและลืมไม่ลง?",
+            "สัมผัสแบบไหน (เช่น จับมือ, ลูบหัว, โอบเอว) ที่ทำให้คุณรู้สึกใจสั่นหรือวูบวาบได้ง่ายที่สุด?",
+            "เสื้อผ้าสไตล์ไหนที่คุณใส่แล้วรู้สึกว่าตัวเองมั่นใจและเซ็กซี่ที่สุด?",
+            "มีกลิ่นน้ำหอมหรือกลิ่นแนวไหนไหมที่เวลาคุณได้กลิ่นจากอีกฝ่ายแล้วทำให้คุณเคลิ้มได้เลย?",
+            "สถานที่แบบไหนที่คุณคิดว่าโรแมนติกและเย้ายวนใจที่สุดสำหรับการไปเที่ยวด้วยกันสองคน?",
+            "คุณคิดว่าสายตาแบบไหนของอีกฝ่ายที่มองมาแล้วทำให้คุณรู้สึกเหมือนกำลังโดนสะกดจิต?",
+            "ในเวลากลางคืน คุณชอบบรรยากาศห้องที่เปิดไฟสลัวๆ อุ่นๆ หรือชอบแบบมืดสนิทไปเลย?",
+            "เวลาที่คุณตกอยู่ในห้วงความรัก คุณชอบเป็นฝ่าย \"ควบคุมเกม\" หรือชอบเป็นฝ่าย \"โอนอ่อนตามใจ\" อีกฝ่ายมากกว่า?",
+            "อะไรคือสิ่งที่คุณคิดว่า \"เซ็กซี่\" ที่สุดในตัวฉัน (เท่าที่สังเกตเห็นตอนนี้)?",
+            "ถ้าเราสามารถแชร์ความปรารถนาลับๆ (Secret fantasy) ที่ไม่เคยบอกใครให้กันฟังได้หนึ่งเรื่อง คุณอยากรู้เรื่องอะไรของฉันไหม?",
+            "น้ำเสียงแบบไหนของอีกฝ่าย (เช่น เสียงกระซิบ, เสียงทุ้มต่ำ) ที่ทำให้คุณรู้สึกแพ้ทางมากที่สุด?"
+        ]
+    };
+
+    let currentCategory = 0;
+
+    function selectCategory(catNum) {
+        currentCategory = catNum;
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach((btn, index) => {
+            if (index === catNum) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    function randomQuestion() {
+        let targetCategory = currentCategory;
+        if (currentCategory === 0) {
+            targetCategory = Math.floor(Math.random() * 4) + 1;
+        }
+
+        const questionList = questions[targetCategory];
+        const randomIndex = Math.floor(Math.random() * questionList.length);
+        const selectedQuestion = questionList[randomIndex];
+        const displayIndex = randomIndex + 1;
+
+        const card = document.getElementById('card');
+        const qNumberEl = document.getElementById('qNumber');
+        const qTextEl = document.getElementById('qText');
+
+        card.classList.remove('bounce-animation');
+        void card.offsetWidth; 
+        card.classList.add('bounce-animation');
+
+        qNumberEl.innerText = `หมวดที่ ${targetCategory} • ข้อที่ ${displayIndex}`;
+        qTextEl.innerText = selectedQuestion;
+    }
+</script>
+
+</body>
+</html>
